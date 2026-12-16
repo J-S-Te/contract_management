@@ -25,8 +25,12 @@ func WorkerOptions(config VersioningConfig) (worker.Options, error) {
 	if buildID == "" {
 		return worker.Options{}, fmt.Errorf("temporal worker build ID must not be empty")
 	}
-	options := worker.Options{DisableRegistrationAliasing: true, BuildID: buildID}
+	options := worker.Options{DisableRegistrationAliasing: true}
 	if !config.Enabled {
+		// worker.Options.BuildID 已弃用（用 WorkerDeploymentOptions.Version 取代）。
+		// 未启用 Deployment 版本化时只填 Version.BuildID：SDK 会据此回填旧的 BuildID
+		// 路由行为（UseVersioning=false，不进入 Worker Deployment Versioning）。
+		options.DeploymentOptions.Version = worker.WorkerDeploymentVersion{BuildID: buildID}
 		return options, nil
 	}
 	if deploymentName == "" {
