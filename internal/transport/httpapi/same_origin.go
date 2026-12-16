@@ -52,9 +52,7 @@ func (h *Handler) requireSameOriginWrite() gin.HandlerFunc {
 func allowedWriteOrigins(primary, extra string) map[string]struct{} {
 	allowed := make(map[string]struct{})
 	candidates := []string{primary}
-	for _, entry := range strings.Split(extra, ",") {
-		candidates = append(candidates, entry)
-	}
+	candidates = append(candidates, strings.Split(extra, ",")...)
 	for _, raw := range candidates {
 		if normalized := normalizeConfigOrigin(raw); normalized != "" {
 			allowed[normalized] = struct{}{}

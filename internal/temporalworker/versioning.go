@@ -23,14 +23,14 @@ func WorkerOptions(config VersioningConfig) (worker.Options, error) {
 	deploymentName := strings.TrimSpace(config.DeploymentName)
 	buildID := strings.TrimSpace(config.BuildID)
 	if buildID == "" {
-		return worker.Options{}, fmt.Errorf("Temporal worker build ID must not be empty")
+		return worker.Options{}, fmt.Errorf("temporal worker build ID must not be empty")
 	}
 	options := worker.Options{DisableRegistrationAliasing: true, BuildID: buildID}
 	if !config.Enabled {
 		return options, nil
 	}
 	if deploymentName == "" {
-		return worker.Options{}, fmt.Errorf("Temporal worker deployment name must not be empty")
+		return worker.Options{}, fmt.Errorf("temporal worker deployment name must not be empty")
 	}
 	behavior, err := versioningBehavior(config.Policy)
 	if err != nil {

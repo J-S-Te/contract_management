@@ -136,12 +136,12 @@ func (a *OIDCAuthenticator) acceptSessionLink(writer http.ResponseWriter, reques
 	}
 	cipher, err := a.codec.encrypt(ticket)
 	if err != nil {
-		http.Error(writer, "cannot prepare session", 503)
+		http.Error(writer, "cannot prepare session", http.StatusServiceUnavailable)
 		return
 	}
 	store, ok := a.store.(centralOIDCStore)
 	if !ok {
-		http.Error(writer, "session storage unavailable", 503)
+		http.Error(writer, "session storage unavailable", http.StatusServiceUnavailable)
 		return
 	}
 	transaction, err := store.AttachSessionLink(request.Context(), tokenHash(state), cipher, a.now().UTC())
@@ -155,12 +155,12 @@ func (a *OIDCAuthenticator) acceptSessionLink(writer http.ResponseWriter, reques
 	}
 	nonce, err := a.codec.decrypt(transaction.NonceCiphertext)
 	if err != nil {
-		http.Error(writer, "invalid login state", 401)
+		http.Error(writer, "invalid login state", http.StatusUnauthorized)
 		return
 	}
 	verifier, err := a.codec.decrypt(transaction.CodeVerifierCiphertext)
 	if err != nil {
-		http.Error(writer, "invalid login state", 401)
+		http.Error(writer, "invalid login state", http.StatusUnauthorized)
 		return
 	}
 	http.Redirect(writer, request, a.authorizationURL(state, nonce, verifier, transaction.ForceLogin), http.StatusFound)
@@ -186,14 +186,14 @@ func (a *OIDCAuthenticator) Activity(writer http.ResponseWriter, request *http.R
 func (a *OIDCAuthenticator) lifecycle(writer http.ResponseWriter, request *http.Request, interact bool) {
 	writer.Header().Set("Cache-Control", "no-store")
 	if a.options.CentralClient == nil {
-		http.Error(writer, "central sessions not enabled", 503)
+		http.Error(writer, "central sessions not enabled", http.StatusServiceUnavailable)
 		return
 	}
 	if interact {
 		origin, err := url.Parse(request.Header.Get("Origin"))
 		expected, expectedErr := url.Parse(a.options.RedirectURI)
 		if err != nil || expectedErr != nil || origin.Scheme != expected.Scheme || origin.Host != expected.Host || request.Header.Get("X-CSRF-Token") != "1" {
-			http.Error(writer, "forbidden", 403)
+			http.Error(writer, "forbidden", http.StatusForbidden)
 			return
 		}
 	}
@@ -209,12 +209,12 @@ func (a *OIDCAuthenticator) lifecycle(writer http.ResponseWriter, request *http.
 	}
 	cookie, err := request.Cookie(a.options.SessionCookieName)
 	if err != nil {
-		http.Error(writer, "unauthenticated", 401)
+		http.Error(writer, "unauthenticated", http.StatusUnauthorized)
 		return
 	}
 	record, err := a.store.FindSession(request.Context(), tokenHash(cookie.Value), a.now().UTC())
 	if err != nil {
-		http.Error(writer, "session unavailable", 503)
+		http.Error(writer, "session unavailable", http.StatusServiceUnavailable)
 		return
 	}
 	state, err := a.centralState(request.Context(), record, interact, true)

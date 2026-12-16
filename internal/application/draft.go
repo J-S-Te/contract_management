@@ -119,7 +119,7 @@ func (s *Service) UpdateContractDraft(ctx context.Context, actor Principal, id s
 		// 元数据编辑不重写外部编写的 DOCX。冻结其
 		// 财务条款，防止 API 调用方修改审批金额，
 		// 却保留内容矛盾的源文档。
-		if input.AmountMinor != current.AmountMinor || strings.ToUpper(strings.TrimSpace(input.Currency)) != strings.ToUpper(current.Currency) {
+		if input.AmountMinor != current.AmountMinor || !strings.EqualFold(strings.TrimSpace(input.Currency), current.Currency) {
 			return current, ErrValidation
 		}
 		if input.Content != "" && input.Content != current.Content {

@@ -30,7 +30,7 @@ func run() error {
 	action := strings.ToUpper(strings.TrimSpace(os.Getenv("TEMPORAL_WORKER_ROLLOUT_ACTION")))
 	identity := strings.TrimSpace(os.Getenv("TEMPORAL_WORKER_ROLLOUT_IDENTITY"))
 	if address == "" || namespace == "" || deployment == "" || buildID == "" || identity == "" {
-		return fmt.Errorf("Temporal address, namespace, deployment, build ID and rollout identity are required")
+		return fmt.Errorf("temporal address, namespace, deployment, build ID and rollout identity are required")
 	}
 	options := client.Options{HostPort: address, Namespace: namespace}
 	tlsEnabled, err := strconv.ParseBool(valueOrDefault("TEMPORAL_TLS", "false"))

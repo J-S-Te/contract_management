@@ -178,7 +178,7 @@ func (s *GORMOIDCStore) ConsumeLoginTransaction(ctx context.Context, stateHash [
 	if err != nil {
 		return LoginTransactionRecord{}, err
 	}
-	return LoginTransactionRecord{StateHash: result.StateHash, TenantID: result.TenantID, NonceCiphertext: result.NonceCiphertext, CodeVerifierCiphertext: result.CodeVerifierCiphertext, ReturnPath: result.ReturnPath, ExpiresAt: result.ExpiresAt, ConsumedAt: result.ConsumedAt, CreatedAt: result.CreatedAt, CentralTicketCiphertext: result.CentralTicketCiphertext, ForceLogin: result.ForceLogin}, nil
+	return LoginTransactionRecord(result), nil
 }
 
 func (s *GORMOIDCStore) CreateSession(ctx context.Context, record SessionRecord) error {

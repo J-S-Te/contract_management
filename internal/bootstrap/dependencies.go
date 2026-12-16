@@ -48,7 +48,7 @@ func OpenTemporal(ctx context.Context, cfg config.Config, metricHandlers ...clie
 	}
 	if len(metricHandlers) == 1 {
 		if metricHandlers[0] == nil {
-			return nil, fmt.Errorf("Temporal metrics handler must not be nil")
+			return nil, fmt.Errorf("temporal metrics handler must not be nil")
 		}
 		options.MetricsHandler = metricHandlers[0]
 	}

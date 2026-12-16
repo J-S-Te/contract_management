@@ -888,9 +888,6 @@ func clientIPAddress(value string) *netip.Addr {
 	return &addr
 }
 
-// publicClientIP 保留旧名称以兼容既有调用点。
-func publicClientIP(value string) *netip.Addr { return clientIPAddress(value) }
-
 func trustedProxyPeer(remoteAddr string) bool {
 	peer := peerAddress(remoteAddr)
 	if peer == "" {

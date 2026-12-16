@@ -171,14 +171,14 @@ func workerMetricsMux(registry *MetricsRegistry, ready func() bool) *http.ServeM
 // 是否获许可。过期暂停活动，同时保留恢复能力。
 func StartMetricsServerWithReadiness(ctx context.Context, address string, registry *MetricsRegistry, logger *slog.Logger, ready func() bool) error {
 	if registry == nil || logger == nil || strings.TrimSpace(address) == "" {
-		return fmt.Errorf("Temporal metrics server requires address, registry and logger")
+		return fmt.Errorf("temporal metrics server requires address, registry and logger")
 	}
 	if ready == nil {
-		return fmt.Errorf("Temporal metrics server requires readiness callback")
+		return fmt.Errorf("temporal metrics server requires readiness callback")
 	}
 	listener, err := net.Listen("tcp", address)
 	if err != nil {
-		return fmt.Errorf("Temporal metrics server listen: %w", err)
+		return fmt.Errorf("temporal metrics server listen: %w", err)
 	}
 	server := &http.Server{Addr: address, Handler: workerMetricsMux(registry, ready), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
 	go func() {

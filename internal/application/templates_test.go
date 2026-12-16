@@ -199,11 +199,11 @@ func TestUpdateTemplateRequiresPermissionOrAdmin(t *testing.T) {
 
 func TestLockedTemplateFieldCannotBeOverriddenByNonAdmin(t *testing.T) {
 	fields := []contracttemplate.Field{{Name: "party_a", Label: "甲方", Default: "管理员公司", Locked: true}}
-	values, err := normalizeTemplateValues(fields, map[string]string{"party_a": "其他公司"}, false)
+	_, err := normalizeTemplateValues(fields, map[string]string{"party_a": "其他公司"}, false)
 	if !errors.Is(err, ErrValidation) {
 		t.Fatalf("normalizeTemplateValues() error = %v, want ErrValidation", err)
 	}
-	values, err = normalizeTemplateValues(fields, nil, false)
+	values, err := normalizeTemplateValues(fields, nil, false)
 	if err != nil || values["party_a"] != "管理员公司" {
 		t.Fatalf("values = %#v, error = %v", values, err)
 	}

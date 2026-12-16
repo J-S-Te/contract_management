@@ -675,7 +675,7 @@ func (c Config) validate() error {
 		return fmt.Errorf("APP_PUBLIC_URL is required")
 	}
 	if strings.TrimSpace(c.TemporalAddress) == "" || strings.TrimSpace(c.TemporalNamespace) == "" || strings.TrimSpace(c.TemporalTaskQueue) == "" || strings.TrimSpace(c.TemporalWorkerBuildID) == "" {
-		return fmt.Errorf("Temporal address, namespace and task queue must not be empty")
+		return fmt.Errorf("temporal address, namespace and task queue must not be empty")
 	}
 	if c.TemporalWorkerVersioning && strings.TrimSpace(c.TemporalWorkerDeploymentName) == "" {
 		return fmt.Errorf("TEMPORAL_WORKER_DEPLOYMENT_NAME is required when worker versioning is enabled")

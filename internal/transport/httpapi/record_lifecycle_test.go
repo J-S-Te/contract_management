@@ -48,8 +48,7 @@ func TestContractRecordManagementRequiresExplicitAdmin(t *testing.T) {
 					return actor, nil
 				})
 				router := NewRouter(&application.Service{}, identity, nil)
-				var body *strings.Reader
-				body = strings.NewReader(`{"expected_version":1,"reason":"误建合同"}`)
+				body := strings.NewReader(`{"expected_version":1,"reason":"误建合同"}`)
 				request := httptest.NewRequest(route.method, route.path, body)
 				request.Header.Set("Origin", "http://example.com")
 				request.Header.Set("Content-Type", "application/json")
