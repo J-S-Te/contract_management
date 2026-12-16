@@ -16,6 +16,7 @@ import (
 	"go.temporal.io/api/enums/v1"
 	workflowpb "go.temporal.io/api/workflow/v1"
 	"go.temporal.io/api/workflowservice/v1"
+	"go.temporal.io/sdk/client"
 	temporalmocks "go.temporal.io/sdk/mocks"
 )
 
@@ -93,7 +94,7 @@ func TestTerminalApprovalRecoveryRealMetaOnMySQL(t *testing.T) {
 					t.Fatal(err)
 				}
 				temporal := temporalmocks.NewClient(t)
-				temporal.On("DescribeWorkflowExecution", mock.Anything, start.WorkflowID, start.RunID).Return(&workflowservice.DescribeWorkflowExecutionResponse{WorkflowExecutionInfo: &workflowpb.WorkflowExecutionInfo{Status: enums.WORKFLOW_EXECUTION_STATUS_FAILED}}, nil).Maybe()
+				temporal.On("DescribeWorkflow", mock.Anything, start.WorkflowID, start.RunID).Return(&client.WorkflowExecutionDescription{RawResponse: &workflowservice.DescribeWorkflowExecutionResponse{WorkflowExecutionInfo: &workflowpb.WorkflowExecutionInfo{Status: enums.WORKFLOW_EXECUTION_STATUS_FAILED}}}, nil).Maybe()
 				service := &application.Service{Repo: repo, Temporal: temporal}
 				actor := application.Principal{TenantID: tenant, UserID: "admin-1", Permissions: map[string]bool{"approval.manage": true}}
 				if err := service.RecoverApproval(context.Background(), actor, start.ApprovalID); err != nil {

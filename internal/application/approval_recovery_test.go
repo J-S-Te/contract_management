@@ -13,6 +13,7 @@ import (
 	"go.temporal.io/api/enums/v1"
 	workflowpb "go.temporal.io/api/workflow/v1"
 	"go.temporal.io/api/workflowservice/v1"
+	"go.temporal.io/sdk/client"
 	temporalmocks "go.temporal.io/sdk/mocks"
 )
 
@@ -42,8 +43,10 @@ func recoveryService(t *testing.T, status enums.WorkflowExecutionStatus, runtime
 		runtime: runtime, found: true,
 	}
 	temporal := temporalmocks.NewClient(t)
-	temporal.On("DescribeWorkflowExecution", mock.Anything, "workflow-1", "run-1").Return(&workflowservice.DescribeWorkflowExecutionResponse{
-		WorkflowExecutionInfo: &workflowpb.WorkflowExecutionInfo{Status: status},
+	temporal.On("DescribeWorkflow", mock.Anything, "workflow-1", "run-1").Return(&client.WorkflowExecutionDescription{
+		RawResponse: &workflowservice.DescribeWorkflowExecutionResponse{
+			WorkflowExecutionInfo: &workflowpb.WorkflowExecutionInfo{Status: status},
+		},
 	}, nil)
 	return &Service{Repo: repository, Temporal: temporal}, repository
 }

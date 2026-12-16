@@ -1400,11 +1400,18 @@ func (s *Service) RecoverApproval(ctx context.Context, actor Principal, approval
 	if s.Temporal == nil {
 		return fmt.Errorf("approval workflow client is unavailable: %w", ErrApprovalWorkflowUnavailable)
 	}
-	desc, err := s.Temporal.DescribeWorkflowExecution(ctx, meta.WorkflowID, meta.RunID)
+	desc, err := s.Temporal.DescribeWorkflow(ctx, meta.WorkflowID, meta.RunID)
 	if err != nil {
 		return fmt.Errorf("%w: describe approval workflow %s: %v", ErrApprovalWorkflowUnavailable, meta.WorkflowID, err)
 	}
-	switch desc.GetWorkflowExecutionInfo().GetStatus() {
+	// DescribeWorkflow 的 RawResponse 为完整服务端响应；nil 时状态为零值（UNSPECIFIED），
+	// 会落入 default 分支返回 WORKFLOW_NOT_STOPPED，与原 GetWorkflowExecutionInfo().GetStatus() 的
+	// nil 安全行为一致。
+	var workflowStatus enums.WorkflowExecutionStatus
+	if desc != nil && desc.RawResponse != nil {
+		workflowStatus = desc.RawResponse.GetWorkflowExecutionInfo().GetStatus()
+	}
+	switch workflowStatus {
 	case enums.WORKFLOW_EXECUTION_STATUS_COMPLETED, enums.WORKFLOW_EXECUTION_STATUS_FAILED,
 		enums.WORKFLOW_EXECUTION_STATUS_CANCELED, enums.WORKFLOW_EXECUTION_STATUS_TERMINATED,
 		enums.WORKFLOW_EXECUTION_STATUS_TIMED_OUT:
